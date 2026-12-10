@@ -1,0 +1,77 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agentsphere
+      POSTGRES_USER: agentsphere
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agentsphere_local}
+    ports: ["5460:5432"]
+    volumes: [agentsphere_pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentsphere -d agentsphere"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 768M }
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["6410:6379"]
+    volumes: [agentsphere_redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    ports: ["6340:6333"]
+    volumes: [agentsphere_qdrant:/qdrant/storage]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "timeout 2 bash -c '</dev/tcp/127.0.0.1/6333'"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+  gateway:
+    build: ./gateway
+    env_file: .env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    ports: ["8030:8030"]
+    depends_on:
+      qdrant: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8030/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  api:
+    build: ./api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://agentsphere:${POSTGRES_PASSWORD:-agentsphere_local}@postgres:5432/agentsphere
+      REDIS_URL: redis://redis:6379
+      GATEWAY_URL: http://gateway:8030
+    ports: ["4030:4030"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      gateway: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4030/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+  web:
+    build: ./web
+    env_file: .env
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4030/api/v1
+    ports: ["3030:3000"]
+    depends_on: [api]
+volumes:
+  agentsphere_pg:
+  agentsphere_redis:
+  agentsphere_qdrant:

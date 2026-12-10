@@ -1,0 +1,99 @@
+{
+  "info": {
+    "name": "AgentSphere API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4030/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Sign up",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/signup",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Demo Owner\", \"organizationName\": \"Demo Organization\", \"email\": \"owner@example.test\", \"password\": \"replace-this-password\"}"
+        }
+      }
+    },
+    {
+      "name": "Sign in",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/signin",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"owner@example.test\", \"password\": \"replace-this-password\"}"
+        }
+      }
+    },
+    {
+      "name": "Create agent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/agents",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Research Assistant\", \"description\": \"Tenant knowledge assistant\", \"systemPrompt\": \"Answer accurately using authorized knowledge only.\", \"provider\": \"auto\", \"model\": \"configured-default\", \"maxSteps\": 5}"
+        }
+      }
+    },
+    {
+      "name": "List agents",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/agents"
+      }
+    },
+    {
+      "name": "Usage",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/usage"
+      }
+    }
+  ]
+}

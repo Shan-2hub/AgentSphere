@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#080d18;color:#e8edf7;font-family:Arial,Helvetica,sans-serif}
+input,textarea,select,button{font:inherit}button{cursor:pointer}.shell{min-height:100vh;background:radial-gradient(ellipse at 20% 0%,#17233d 0,transparent 40%),#080d18}
+.panel{background:rgba(17,27,45,.88);border:1px solid #273650;border-radius:16px}.muted{color:#8fa1bb}.field{width:100%;background:#0b1424;border:1px solid #30415d;border-radius:9px;padding:11px;color:#e8edf7;outline:none}.field:focus{border-color:#7c9cff}.btn{background:#7394ff;color:#081020;border-radius:9px;padding:11px 16px;font-weight:700}.btn:disabled{opacity:.55;cursor:not-allowed}.btn-secondary{background:#1c2b45;color:#dce6ff;border:1px solid #344967;border-radius:9px;padding:10px 14px}.navitem{display:block;text-align:left;padding:10px 12px;border-radius:9px;color:#9eafc8}.navitem.active,.navitem:hover{background:#1c2d49;color:#fff}.stat{font-size:27px;font-weight:700;letter-spacing:-1px}.tag{border:1px solid #344967;border-radius:999px;padding:3px 8px;font-size:11px;color:#a9bbd6}
