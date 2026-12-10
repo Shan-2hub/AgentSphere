@@ -102,7 +102,7 @@ const openapi={openapi:'3.0.3',info:{title:'AgentSphere API',version:'1.0.0'},se
 app.get('/api-docs.json',(req,res)=>res.json(openapi));
 app.use('/api-docs',swaggerUi.serve,swaggerUi.setup(openapi));
 app.use((err,req,res,next)=>{console.error(JSON.stringify({level:'error',requestId:req.requestId,message:err.message}));res.status(err.status||500).json({error:{code:err.code||'INTERNAL_ERROR',message:err.status?err.message:'Request could not be completed',requestId:req.requestId}});});
-const port=Number(process.env.API_PORT||4030);
+const port=Number(process.env.PORT||process.env.API_PORT||4030);
 const redis=createClient({url:process.env.REDIS_URL});redis.on('error',e=>console.error('Redis unavailable:',e.message));redis.connect().catch(()=>{});
 const server=app.listen(port,()=>console.log(`AgentSphere API listening on ${port}`));
 async function shutdown(){server.close();try{await redis.quit();}catch{}await pool.end();process.exit(0);}
