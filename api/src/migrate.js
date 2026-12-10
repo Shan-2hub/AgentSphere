@@ -69,5 +69,10 @@ CREATE TABLE IF NOT EXISTS provider_secrets (
  UNIQUE(organization_id,provider)
 );
 `;
-try { await pool.query(sql); console.log('AgentSphere database schema ready'); }
+try {
+  // Create only the dedicated AgentSphere schema; never migrate into public.
+  await pool.query('CREATE SCHEMA IF NOT EXISTS agentsphere');
+  await pool.query(sql);
+  console.log('AgentSphere database schema ready in schema: agentsphere');
+}
 finally { await pool.end(); }
